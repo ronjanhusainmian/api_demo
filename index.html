@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Dog API Demo</title>
+  <style>
+    body { font-family: system-ui, Arial, sans-serif; line-height: 1.4; max-width: 900px; margin: 24px auto; }
+    .row { margin: 12px 0; }
+    .breed { margin: 12px 0 20px; padding: 10px 14px; border: 1px solid #ddd; border-radius: 8px; }
+    .breed h3 { margin: 0 0 6px; }
+    .meta { color: #444; font-size: 0.95rem; }
+    code { background:#f6f6f6; padding:2px 6px; border-radius:4px; }
+  </style>
+</head>
+<body>
+
+  <h1>Dog Breeds (Dog API)</h1>
+
+  <div class="row">
+    <label>Page: <input id="page" type="number" value="1" min="1" style="width: 70px;"></label>
+    <label style="margin-left:12px;">Page Size: <input id="size" type="number" value="10" min="1" max="1000" style="width: 80px;"></label>
+    <button onclick="loadData()">Get Breeds</button>
+  </div>
+
+  <div id="result"></div>
+
+  <hr>
+
+  <section>
+    <h2>About this API (assignment notes)</h2>
+    <ul>
+      <li><strong>API chosen:</strong> Dog API (free, JSON responses, accessible via GET)</li>
+      <li><strong>Source:</strong> <a href="https://dogapi.dog/docs/api-v2" target="_blank" rel="noopener">https://dogapi.dog/docs/api-v2</a></li>
+      <li><strong>Parameters used:</strong> <code>page[number]</code> and <code>page[size]</code></li>
+      <li><strong>Example request URL used on this page:</strong> <code id="used-url"></code></li>
+      <li><strong>Why this API:</strong> it returns clear, structured info about dog breeds—perfect for simple list views.</li>
+      <li><strong>Where it's helpful:</strong> pet-adoption sites, study guides, or demos showing basic AJAX/fetch patterns.</li>
+    </ul>
+  </section>
+
+  <script>
+    function loadData() {
+      var page = document.getElementById('page').value;
+      var size = document.getElementById('size').value;
+
+      var url = "https://dogapi.dog/api/v2/breeds?page[number]=" + page + "&page[size]=" + size;
+
+      fetch(url)
+        .then(function(res){ return res.text(); })
+        .then(function(txt){
+          var data = JSON.parse(txt);      
+          var list = data.data;           
+
+          var html = "";
+          for (var i = 0; i < list.length; i++) {
+            var b = list[i].attributes;     
+            var life = (b.life && b.life.min && b.life.max)
+            ? (b.life.min + "–" + b.life.max + " yrs")
+            : "";
+            
+            html +=
+              '<div class="breed">' +
+                '<h3>' + b.name + '</h3>' +
+                "<p><strong>Life:</strong> " + life + "</p>";
+                '<p>' + b.description + '</p>' +
+              '</div>';
+          }
+
+          document.getElementById('result').innerHTML = html;
+          document.getElementById('used-url').textContent = url;
+        })
+        .catch(function(err){
+          document.getElementById('result').innerHTML = "Error: " + err;
+        });
+    }
+  </script>
+</body>
+</html>
